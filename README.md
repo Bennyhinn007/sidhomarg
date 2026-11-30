@@ -54,7 +54,7 @@ npm run dev                  # http://localhost:3000
 | About → Our recent works | `src/data/works.ts` (photos in `public/photos/works/`) |
 | About → Our volunteers | `src/data/volunteers.ts` (photos in `public/photos/volunteers/`) |
 | Upcoming events | `src/data/events.ts` (past events drop off automatically, page refreshes daily) |
-| Published articles | `src/data/articles.ts` (PDFs in `public/articles/`). "Submit an Article" emails the Trust's address for review |
+| Published articles | The admin at `/admin` (see "Content admin" below). "Submit an Article" emails the Trust's address for review |
 | Gallery photos | `public/photos/gallery/` + `galleryPhotos` in `src/data/photos.ts` |
 | Recruitment email (Apply Now buttons) | `src/lib/site.ts` → `recruitmentEmail` |
 | Career roles | `src/data/careers.ts` + `Careers.roles` in `messages/*.json` |
@@ -120,6 +120,34 @@ Direct UPI payments with no gateway, API keys or backend. Settings live in `src/
 - The QR code is generated in the browser from the same link, so it carries the selected amount.
   To show the official QR image instead, put it in `public/` and set `donate.qrImage`.
 - The site cannot verify payments, so it never shows a success message; donors confirm in their UPI app.
+
+## Content admin (Keystatic): articles
+
+Open **`/admin`** (redirects to `/keystatic`). The founder can write an article in English, Kannada or
+both, add a cover photo, and save it as **Draft** or **Published**.
+
+- Content lives in `content/articles/<web-address>/`: `index.yaml` (details), `bodyEn.mdoc` and
+  `bodyKn.mdoc` (the text). Cover photos go to `public/images/articles/<web-address>/`.
+- Only **Published** articles appear: on `/events#articles`, at `/articles/<web-address>` (and `/kn/...`),
+  and in the sitemap. Any other address, including a draft's, returns "page not found".
+- If an article has no Kannada text, `/kn/articles/...` shows the English text with a note (and the
+  reverse). Its canonical URL points to the real language version.
+- Do not change an article's web address after publishing; old links would stop working.
+
+### Running it locally
+`npm run dev`, then open http://localhost:3000/admin. With `NEXT_PUBLIC_KEYSTATIC_CLOUD_PROJECT` empty,
+Keystatic runs in **local mode** and saves straight into this folder; commit and push the files.
+
+### Keystatic Cloud (founder's login on the live site)
+1. https://keystatic.cloud: sign in with GitHub, create a team and a project, and connect it to the
+   GitHub repo `Bennyhinn007/sidhomarg` (install the Keystatic GitHub app on that repo when asked).
+2. Copy the project id shown in the project settings (`team-slug/project-slug`).
+3. Vercel → Settings → Environment Variables: `NEXT_PUBLIC_KEYSTATIC_CLOUD_PROJECT=<team-slug/project-slug>`
+   for Production (and Preview if wanted). Redeploy.
+4. Keystatic Cloud → project → Team: invite the founder by email. The free plan allows 3 users.
+5. Each save in the admin becomes a commit on `main`; Vercel redeploys and the change is live in about 1–2 minutes.
+
+Without that variable the live `/keystatic` page loads but cannot read or save anything.
 
 ## Opening loader
 

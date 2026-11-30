@@ -6,7 +6,9 @@ export default function robots(): MetadataRoute.Robots {
   const allow = process.env.NEXT_PUBLIC_ALLOW_INDEXING !== "false";
 
   return {
-    rules: allow ? { userAgent: "*", allow: "/" } : { userAgent: "*", disallow: "/" },
+    rules: allow
+      ? { userAgent: "*", allow: "/", disallow: ["/keystatic", "/admin", "/api/"] }
+      : { userAgent: "*", disallow: "/" },
     sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,
   };

@@ -16,6 +16,13 @@ export function absoluteUrl(href: Href, locale: Locale) {
   return path === "/" ? `${siteUrl}/` : `${siteUrl}${path}`;
 }
 
+/** Absolute URL of an article page, e.g. https://site/kn/articles/my-article */
+export function articleUrl(slug: string, locale: Locale) {
+  return `${siteUrl}${getPathname({ href: `/articles/${slug}`, locale })}`;
+}
+
+export { ogLocale };
+
 /** hreflang map for one page: en, kn and x-default (English). */
 export function languageAlternates(href: Href) {
   const languages: Record<string, string> = {};

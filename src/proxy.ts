@@ -14,6 +14,7 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Run on every page, but not on API routes, Next internals or files with an extension.
-  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+  // Run on every page, but not on API routes, Next internals, files with an extension,
+  // or the Keystatic admin (/keystatic, and /admin which redirects to it).
+  matcher: "/((?!api|trpc|_next|_vercel|keystatic|admin|.*\\..*).*)",
 };

@@ -193,6 +193,8 @@
     "articlesEmpty": "Articles will be published here after review.",
     "by": "By {author}",
     "readArticle": "Read article",
+    "inEnglish": "In English",
+    "inKannada": "In Kannada",
     "submitTitle": "Write for Sidhomarg",
     "submitText": "Have a story, idea or experience about food, education or health in your community? Send your article to the Trust. Every article is reviewed before it is posted.",
     "submitButton": "Submit an Article",
@@ -213,6 +215,14 @@
     "emailPhotos": "[Attach any photos and mention who took them.]",
     "emailConsent": "I confirm this is my own work and I allow Sidhomarg Foundation to edit and publish it.",
     "emailThanks": "Thank you."
+  },
+  "Article": {
+    "back": "All articles",
+    "by": "By {author}",
+    "onlyEnglish": "This article is available in English only.",
+    "onlyKannada": "This article is available in Kannada only.",
+    "readInKannada": "Read in Kannada",
+    "readInEnglish": "Read in English"
   },
   "Support": {
     "pill": "Support Us",

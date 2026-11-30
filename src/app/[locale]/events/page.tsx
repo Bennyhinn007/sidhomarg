@@ -11,7 +11,9 @@ import {
 } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import { articles } from "@/data/articles";
+import Image from "next/image";
+import { Link } from "@/i18n/navigation";
+import { getPublishedArticles, pickVersion } from "@/lib/articles";
 import { events } from "@/data/events";
 import { mailtoHref } from "@/lib/mailto";
 import { pageMetadata } from "@/lib/seo";
@@ -42,7 +44,8 @@ export default async function EventsPage({ params }: PageProps<"/[locale]/events
   const todayIst = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 
   const upcoming = events.filter((e) => e.date >= todayIst).sort((a, b) => a.date.localeCompare(b.date));
-  const published = [...articles].sort((a, b) => b.date.localeCompare(a.date));
+  // Only articles marked "Published" in the admin; drafts never appear.
+  const published = await getPublishedArticles();
 
   // Always in English so the Trust's inbox can be filtered; the body follows the page language.
   const submitHref = email
@@ -150,28 +153,53 @@ export default async function EventsPage({ params }: PageProps<"/[locale]/events
               </PendingBox>
             ) : (
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {published.map((a) => (
-                  <li key={`${a.date}-${a.title.en}`} className="flex">
-                    <article lang={a.language} className="flex w-full flex-col rounded-[var(--radius-card)] border border-line bg-paper p-5">
-                      <p className="text-[0.88rem] font-semibold text-muted">
-                        <time dateTime={a.date}>{shortDate.format(asDate(a.date))}</time>
-                      </p>
-                      <h3 className="mt-2 text-[1.2rem] leading-snug">{a.title[locale]}</h3>
-                      <p className="mt-1 text-[0.95rem] font-semibold text-sage-deep">{t("by", { author: a.author[locale] })}</p>
-                      <p className="mt-2 flex-1 text-base text-ink/85">{a.summary[locale]}</p>
-                      {a.href && (
-                        <a
-                          href={a.href}
-                          {...(a.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                          className="mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-walnut px-5 text-[0.95rem] font-bold text-cream hover:bg-walnut-dark"
-                        >
-                          <FileText aria-hidden="true" className="size-4" />
-                          {t("readArticle")}
-                        </a>
-                      )}
-                    </article>
-                  </li>
-                ))}
+                {published.map((a) => {
+                  const v = pickVersion(a, locale);
+                  const titleId = `article-${a.slug}`;
+                  return (
+                    <li key={a.slug} className="flex">
+                      <article
+                        lang={v.locale}
+                        aria-labelledby={titleId}
+                        className="flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
+                      >
+                        {a.cover && (
+                          <div className="relative aspect-[16/9] bg-sage-tint">
+                            <Image
+                              src={a.cover.src}
+                              alt=""
+                              fill
+                              sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 92vw"
+                              className="object-cover"
+                            />
+                          </div>
+                        )}
+                        <div className="flex flex-1 flex-col p-5">
+                          <p lang={locale} className="flex flex-wrap items-center gap-2 text-[0.88rem] font-semibold text-muted">
+                            <time dateTime={a.date}>{shortDate.format(asDate(a.date))}</time>
+                            {v.locale !== locale && (
+                              <span className="rounded-full bg-sage-tint px-2.5 py-0.5 text-[0.8rem] text-sage-deep">
+                                {t(v.locale === "en" ? "inEnglish" : "inKannada")}
+                              </span>
+                            )}
+                          </p>
+                          <h3 id={titleId} className="mt-2 text-[1.2rem] leading-snug">{v.title}</h3>
+                          <p className="mt-1 text-[0.95rem] font-semibold text-sage-deep">{t("by", { author: v.author })}</p>
+                          {v.summary && <p className="mt-2 flex-1 text-base text-ink/85">{v.summary}</p>}
+                          <Link
+                            href={`/articles/${a.slug}`}
+                            lang={locale}
+                            aria-label={`${t("readArticle")}: ${v.title}`}
+                            className="mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-walnut px-5 text-[0.95rem] font-bold text-cream hover:bg-walnut-dark"
+                          >
+                            <FileText aria-hidden="true" className="size-4" />
+                            {t("readArticle")}
+                          </Link>
+                        </div>
+                      </article>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
